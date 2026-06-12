@@ -1,0 +1,37 @@
+name: API Tests
+
+# Quando este workflow roda:
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:        # permite rodar manualmente pelo botao "Run workflow"
+
+jobs:
+  testes-api:
+    name: Executar testes da API ReqRes
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar o codigo do repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Executar testes e gerar relatorios
+        run: npm run test:full
+
+      - name: Publicar relatorios como artifact
+        if: always()          # publica mesmo se algum teste falhar
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-testes
+          path: evidencias/
+          retention-days: 30
