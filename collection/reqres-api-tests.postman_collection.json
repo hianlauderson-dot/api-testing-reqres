@@ -1,0 +1,365 @@
+{
+  "info": {
+    "name": "ReqRes Agent Sandbox - API Tests",
+    "description": "Colecao de testes automatizados para a API publica ReqRes - Agent Sandbox (https://reqres.in/agent/v1). Endpoints gratuitos, sem autenticacao, com dados ricos (paginacao por cursor, recursos aninhados e cenarios de erro propositais). Projeto pratico de aprendizado de testes de API com Postman e Newman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://reqres.in",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Saude e Usuarios",
+      "description": "Health check e operacoes de leitura de usuarios.",
+      "item": [
+        {
+          "name": "GET - Health check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/health",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "health"]
+            },
+            "description": "Verifica a saude da API e o status de rate-limit. Barato de chamar repetidamente."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Tempo de resposta abaixo de 2000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test('API reporta status healthy', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.status).to.eql('healthy');",
+                  "});",
+                  "",
+                  "pm.test('Resposta contem informacoes de rate-limit', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.rate_limit_status).to.have.property('remaining_today');",
+                  "    pm.expect(json.data.rate_limit_status.limit_today).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Listar usuarios (paginacao por cursor)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/users?limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "users"],
+              "query": [{ "key": "limit", "value": "5" }]
+            },
+            "description": "Lista usuarios com paginacao por cursor. Caminho feliz de leitura com limite."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Retorna no maximo 5 usuarios (respeita o limit)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array');",
+                  "    pm.expect(json.data.length).to.be.at.most(5);",
+                  "});",
+                  "",
+                  "pm.test('Cada usuario tem ID no formato ULID com prefixo usr_', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.data.forEach(function (user) {",
+                  "        pm.expect(user.id).to.match(/^usr_[0-9A-Z]{26}$/);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Cada usuario possui email valido', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.data.forEach(function (user) {",
+                  "        pm.expect(user.email).to.match(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/);",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Metadados de paginacao presentes', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.meta).to.have.property('has_more');",
+                  "    pm.expect(json.meta).to.have.property('next_cursor');",
+                  "});",
+                  "",
+                  "// Guarda o ID do primeiro usuario para reutilizar na proxima requisicao",
+                  "const dados = pm.response.json().data;",
+                  "if (dados.length > 0) {",
+                  "    pm.collectionVariables.set('user_id', dados[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Buscar usuario por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/users/{{user_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "users", "{{user_id}}"]
+            },
+            "description": "Busca um usuario especifico pelo ID capturado da listagem anterior. Demonstra encadeamento de requisicoes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('ID retornado e igual ao solicitado', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.id).to.eql(pm.collectionVariables.get('user_id'));",
+                  "});",
+                  "",
+                  "pm.test('Usuario possui objeto profile aninhado', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.profile).to.be.an('object');",
+                  "    pm.expect(json.data.profile).to.have.property('avatar_url');",
+                  "});",
+                  "",
+                  "pm.test('Usuario possui status valido', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.status).to.be.oneOf(['active', 'inactive', 'suspended', 'pending']);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "description": "Leitura de pedidos com dados relacionais (cliente, itens, produtos, valores).",
+      "item": [
+        {
+          "name": "GET - Listar pedidos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/orders?limit=3",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "orders"],
+              "query": [{ "key": "limit", "value": "3" }]
+            },
+            "description": "Lista pedidos com dados relacionais aninhados e objetos de valor monetario."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Retorna lista de pedidos', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "",
+                  "pm.test('Cada pedido tem ID com prefixo ord_ e cliente', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.data.forEach(function (order) {",
+                  "        pm.expect(order.id).to.match(/^ord_[0-9A-Z]{26}$/);",
+                  "        pm.expect(order.customer).to.have.property('email');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Valor total tem estrutura monetaria correta', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.data.forEach(function (order) {",
+                  "        pm.expect(order.totals.total).to.have.all.keys('amount', 'currency', 'formatted');",
+                  "        pm.expect(order.totals.total.amount).to.be.a('number');",
+                  "    });",
+                  "});",
+                  "",
+                  "pm.test('Pedido possui ao menos um item de linha', function () {",
+                  "    const json = pm.response.json();",
+                  "    json.data.forEach(function (order) {",
+                  "        pm.expect(order.line_items).to.be.an('array').that.is.not.empty;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Autenticacao",
+      "description": "Fluxo de login com retorno de token de sessao.",
+      "item": [
+        {
+          "name": "POST - Login com sucesso",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"marcus.khan@example.com\",\n    \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/agent/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "auth", "login"]
+            },
+            "description": "Realiza login e recebe um token de sessao do tipo Bearer."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Retorna token de sessao do tipo Bearer', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.session.token).to.be.a('string').that.is.not.empty;",
+                  "    pm.expect(json.data.session.token_type).to.eql('Bearer');",
+                  "});",
+                  "",
+                  "pm.test('Token de sessao tem prazo de expiracao', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.session.expires_in).to.be.a('number').that.is.above(0);",
+                  "});",
+                  "",
+                  "pm.test('Dados do usuario autenticado presentes', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.data.user).to.have.property('email');",
+                  "    pm.expect(json.data.user).to.have.property('mfa_required');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cenarios de Erro",
+      "description": "Cenarios de falha propositais para testar tratamento de erros (tier gratuito).",
+      "item": [
+        {
+          "name": "GET - Erro de validacao (422)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/scenarios/validation-error",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "scenarios", "validation-error"]
+            },
+            "description": "Cenario que retorna falha de validacao em multiplos campos. Caso de erro esperado: 422."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 422 (Unprocessable Entity)', function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test('Corpo identifica o tipo de erro como validation_error', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('validation_error');",
+                  "});",
+                  "",
+                  "pm.test('Detalha erros por campo (field_errors)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.field_errors).to.be.an('object');",
+                  "    pm.expect(json.field_errors).to.have.property('email');",
+                  "    pm.expect(json.field_errors.email).to.have.property('code');",
+                  "});",
+                  "",
+                  "pm.test('Resposta inclui request_id para rastreabilidade', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.request_id).to.be.a('string').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET - Rate limit excedido (429)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/agent/v1/scenarios/rate-limited",
+              "host": ["{{base_url}}"],
+              "path": ["agent", "v1", "scenarios", "rate-limited"]
+            },
+            "description": "Cenario que simula throttling por excesso de requisicoes. Caso de erro esperado: 429."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code e 429 (Too Many Requests)', function () {",
+                  "    pm.response.to.have.status(429);",
+                  "});",
+                  "",
+                  "pm.test('Corpo identifica o erro como rate_limited', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.error).to.eql('rate_limited');",
+                  "});",
+                  "",
+                  "pm.test('Informa quando tentar novamente (retry_after)', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.retry_after).to.be.a('number').that.is.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

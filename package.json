@@ -1,0 +1,18 @@
+{
+  "name": "api-testing-reqres",
+  "version": "1.0.0",
+  "description": "Projeto pratico de testes automatizados da API ReqRes usando Postman e Newman.",
+  "scripts": {
+    "test": "newman run collection/ReqRes-API-Tests.postman_collection.json -e environments/ReqRes.postman_environment.json",
+    "test:html": "newman run collection/ReqRes-API-Tests.postman_collection.json -e environments/ReqRes.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export evidencias/relatorio.html",
+    "test:json": "newman run collection/ReqRes-API-Tests.postman_collection.json -e environments/ReqRes.postman_environment.json -r cli,json --reporter-json-export evidencias/relatorio.json",
+    "test:full": "newman run collection/ReqRes-API-Tests.postman_collection.json -e environments/ReqRes.postman_environment.json -r cli,htmlextra,json --reporter-htmlextra-export evidencias/relatorio.html --reporter-json-export evidencias/relatorio.json"
+  },
+  "keywords": ["api", "testing", "postman", "newman", "qa", "reqres"],
+  "author": "hperes",
+  "license": "MIT",
+  "devDependencies": {
+    "newman": "^6.2.2",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
