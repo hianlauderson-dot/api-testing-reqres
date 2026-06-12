@@ -180,7 +180,7 @@ Uma **colecao** Postman e um arquivo `.json` que organiza as requisicoes. Criamo
 4. **Cenarios de Erro** - erros 422 e 429
 
 ### Variaveis
-Para nao repetir a URL em toda requisicao, usamos uma **variavel** `{{base_url}}` = `https://reqres.in`. Se a URL mudar, altera-se em um lugar so. As variaveis ficam tanto na colecao quanto no arquivo de **environment** (`environments/ReqRes.postman_environment.json`).
+Para nao repetir a URL em toda requisicao, usamos uma **variavel** `{{base_url}}` = `https://reqres.in`. Se a URL mudar, altera-se em um lugar so. As variaveis ficam tanto na colecao quanto no arquivo de **environment** (`environments/reqres.postman_environment.json`).
 
 ### Encadeamento de requisicoes
 Um recurso avancado que aplicamos: a requisicao "Listar usuarios" **guarda o ID** do primeiro usuario numa variavel (`user_id`), e a requisicao seguinte "Buscar usuario por ID" **reutiliza** esse ID. Isso simula um fluxo real onde uma chamada depende da anterior.
@@ -270,8 +270,8 @@ O **Newman** roda a colecao pela linha de comando. Configuramos atalhos (scripts
 Exemplo do comando completo por tras do `test:full`:
 
 ```bash
-newman run collection/ReqRes-API-Tests.postman_collection.json \
-  -e environments/ReqRes.postman_environment.json \
+newman run collection/reqres-api-tests.postman_collection.json \
+  -e environments/reqres.postman_environment.json \
   -r cli,htmlextra,json \
   --reporter-htmlextra-export evidencias/relatorio.html \
   --reporter-json-export evidencias/relatorio.json

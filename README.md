@@ -87,8 +87,8 @@ Todos os testes passaram. As evidencias estao em [`evidencias/`](evidencias/).
 Se quiser explorar visualmente no aplicativo Postman:
 
 1. Abra o Postman
-2. **Import** → selecione `collection/ReqRes-API-Tests.postman_collection.json`
-3. **Import** → selecione `environments/ReqRes.postman_environment.json`
+2. **Import** → selecione `collection/reqres-api-tests.postman_collection.json`
+3. **Import** → selecione `environments/reqres.postman_environment.json`
 4. Selecione o ambiente "ReqRes - Ambiente" no canto superior direito
 5. Use **Run collection** para executar todos os testes de uma vez
 
