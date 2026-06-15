@@ -219,8 +219,6 @@ Abra `evidencias/relatorio.html` no navegador para dashboard visual completo.
 
 ## 💡 Recursos Demonstrados
 
-### ✅ Boas Práticas de Teste
-
 1. **Organização**
    - Pastas por domínio
    - Nomenclatura clara
@@ -264,39 +262,6 @@ pm.expect(jsonData.email).to.be.a('string');
 // Mensagens de erro
 pm.expect(jsonData.message).to.include('validation');
 ```
-
----
-
-## 📈 Benefícios
-
-| Benefício | Impacto |
-|-----------|--------|
-| **Automatização** | Economiza tempo em testes manuais |
-| **Confiabilidade** | Garante consistência das respostas |
-| **Rastreabilidade** | Evidências de cada execução |
-| **Integração** | Funciona com pipelines CI/CD |
-| **Manutenção** | Fácil de atualizar e expandir |
-| **Conhecimento** | Referência de boas práticas |
-
----
-
-## 🎓 Casos de Uso
-
-✅ **Aprendizado**
-- Entender testes de API
-- Explorar Postman + Newman
-- Aprender CI/CD com GitHub Actions
-
-✅ **Desenvolvimento**
-- Template para novos projetos
-- Base para automação de testes
-- Integração em pipeline DevOps
-
-✅ **Qualidade**
-- Validação de respostas
-- Regressão de APIs
-- Rate limit testing
-
 ---
 
 ## 📚 Documentação Completa
@@ -326,29 +291,5 @@ Para detalhes técnicos e instruções passo a passo:
 - **Autor:** hperes
 - **Licença:** MIT
 - **Versão:** 1.0.0
-- **Data de Criação:** 2 dias atrás
+- **Data de Criação:** 15 dias atrás
 - **Última Atualização:** 2 dias atrás
-
----
-
-## ✨ Próximas Melhorias Possíveis
-
-- [ ] Aumentar cobertura para outros métodos (PUT, DELETE)
-- [ ] Adicionar autenticação com tokens JWT
-- [ ] Expandir testes de performance
-- [ ] Integrar com ferramentas de relatório (Allure)
-- [ ] Adicionar testes de carga com k6
-- [ ] Slack/Email notifications para falhas
-- [ ] Dashboard centralizado de métricas
-
----
-
-## 🎬 Conclusão
-
-Um **projeto demonstrativo completo** que mostra como implementar **testes de API automatizados** de forma profissional, mantível e integrada com DevOps.
-
-**Status:** ✅ Pronto para produção como template ou referência.
-
----
-
-**Criado com ❤️ por hianlauderson-dot**
