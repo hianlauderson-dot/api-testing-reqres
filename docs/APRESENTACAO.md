@@ -29,19 +29,10 @@ Um **projeto prático de testes automatizados** que demonstra como:
 
 **ReqRes** - `https://reqres.in/agent/v1`
 
-Uma API pública, gratuita e sem autenticação ideal para aprendizado:
+API pública, gratuita e sem autenticação:
 
-- ✅ Dados realistas
-- ✅ Paginação por cursor
-- ✅ Múltiplos recursos
 - ✅ Suporta GET, POST, PUT, DELETE
 - ✅ Retorna respostas variadas (200, 404, 422, 429)
-
-**Perfeita para demonstrar:**
-- Testes de sucesso (caminho feliz)
-- Testes de erro e validações
-- Encadeamento de requisições
-- Rate limiting
 
 ---
 
@@ -144,11 +135,6 @@ api-testing-reqres/
 - Node.js 18+
 - npm
 
-### Instalação (1 minuto)
-```bash
-npm install
-```
-
 ### Execução (3 segundos)
 ```bash
 # Terminal simples
@@ -204,12 +190,6 @@ Abra `evidencias/relatorio.html` no navegador para dashboard visual completo.
 - ✅ Push na branch `main`
 - ✅ Pull request criado/atualizado
 
-**Etapas de execução:**
-1. Setup Node.js 18+
-2. Instalar dependências (`npm install`)
-3. Executar testes (`npm run test:full`)
-4. Publicar relatórios como artifacts
-5. Exibir badge de status no README
 
 **Badge de Status:**
 [![API Tests](https://github.com/hianlauderson-dot/api-testing-reqres/actions/workflows/api-tests.yml/badge.svg)](https://github.com/hianlauderson-dot/api-testing-reqres/actions/workflows/api-tests.yml)
