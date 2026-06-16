@@ -6,7 +6,6 @@
 ## 📊 Sumário Executivo
 
 **Projeto:** Automação de Testes de API REST  
-**Status:** ✅ Ativo e Funcional  
 **Cobertura:** 7 Requisições | 29 Assercões  
 **Tecnologia:** Postman + Newman + GitHub Actions  
 **Resultado:** 100% de sucesso nas execuções
